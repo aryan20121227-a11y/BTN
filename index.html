@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tier List & Rankings</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #263044;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --gold: #f59e0b;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .auth-btn {
+      background: #5865F2;
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .auth-btn:hover { opacity: 0.92; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .user-pill img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+    }
+
+    /* Layout */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(99,102,241,0.16), rgba(16,185,129,0.08));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin-bottom: 0.75rem; }
+    .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 1.5rem; }
+    .hero-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 0.7rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .stat-card .label { color: var(--muted); font-size: 0.85rem; }
+    .stat-card .value { font-size: 1.75rem; font-weight: 800; margin-top: 0.25rem; }
+
+    /* Podium (Top 3) */
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: end;
+    }
+    .podium-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .podium-card:hover { transform: translateY(-4px); }
+    .podium-card.rank-1 { border-color: var(--gold); order: 2; padding-top: 2rem; }
+    .podium-card.rank-2 { border-color: var(--silver); order: 1; }
+    .podium-card.rank-3 { border-color: var(--bronze); order: 3; }
+    .podium-badge { font-weight: 800; font-size: 0.85rem; margin-bottom: 0.75rem; }
+    .rank-1 .podium-badge { color: var(--gold); }
+    .rank-2 .podium-badge { color: var(--silver); }
+    .rank-3 .podium-badge { color: var(--bronze); }
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Search & Table */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      min-width: 240px;
+      flex: 1;
+      max-width: 380px;
+    }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: var(--surface-2); }
+    .player-cell { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    .subtext { color: var(--muted); font-size: 0.82rem; }
+    .tier-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Tier List */
+    .tier-row {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    .tier-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+    }
+    .tier-players {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      padding: 0.75rem;
+    }
+    .tier-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tier-chip img { width: 26px; height: 26px; border-radius: 50%; }
+
+    /* Empty State */
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.75rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      background: var(--surface-2);
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 720px) {
+      .podium { grid-template-columns: 1fr; }
+      .podium-card.rank-1, .podium-card.rank-2, .podium-card.rank-3 { order: unset; }
+      .tier-row { grid-template-columns: 1fr; }
+      .tier-label { border-right: none; border-bottom: 1px solid var(--border); padding: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="showPage('home')">
+        <img id="site-logo" src="logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <span id="site-name">Tier Rankings</span>
+      </div>
+      <div class="nav-links">
+        <button class="nav-btn active" data-page="home" onclick="showPage('home')">Home</button>
+        <button class="nav-btn" data-page="rankings" onclick="showPage('rankings')">Rankings</button>
+        <button class="nav-btn" data-page="tiers" onclick="showPage('tiers')">Tier List</button>
+        <button class="nav-btn" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+      </div>
+      <div id="auth-area">
+        <button class="auth-btn" onclick="loginWithDiscord()">Login with Discord</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOMEPAGE -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <h1 id="hero-title">Official Player Tier Rankings</h1>
+        <p>Live player stats synced automatically from our Discord bot whenever <code>/tresult</code> is executed. Log in with Discord to view your personal dashboard.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showPage('rankings')">View Rankings</button>
+          <button class="btn" onclick="showPage('tiers')">Explore Tier List</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Ranked Players</div>
+          <div class="value" id="stat-total-players">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Last Auto-Update</div>
+          <div class="value" style="font-size:1.1rem" id="stat-updated">Waiting for bot...</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Top Ranked Player</div>
+          <div class="value" style="font-size:1.25rem" id="stat-top-player">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PLAYER RANKINGS (Top 3 + Normal Players) -->
+    <section id="page-rankings" class="page">
+      <div class="toolbar">
+        <h2>Player Rankings</h2>
+        <input type="text" class="search-input" id="search-input" placeholder="Search Discord name or username..." oninput="renderRankings()" />
+      </div>
+      <div id="podium-container" class="podium"></div>
+      <div id="rankings-table-container"></div>
+    </section>
+
+    <!-- 3. TIER LIST -->
+    <section id="page-tiers" class="page">
+      <h2 style="margin-bottom:1rem;">Tier List</h2>
+      <div id="tierlist-container"></div>
+    </section>
+
+    <!-- 4. PLAYER DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div id="dashboard-content"></div>
+    </section>
+  </main>
+
+  <!-- 5. PLAYER PROFILE MODAL -->
+  <div id="profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modal-body"></div>
+  </div>
+
+  <script>
+    // =====================================================
+    // FILL IN THESE VARIABLES
+    // =====================================================
+    const CONFIG = {
+      SITE_NAME: "Tier Rankings",
+      LOGO_PATH: "logo.png", // Upload your logo with this name (or change path)
+      DATA_URL: "./data/tier.json",
+      DISCORD_CLIENT_ID: "YOUR_DISCORD_APPLICATION_CLIENT_ID",
+      DISCORD_REDIRECT_URI: window.location.origin + window.location.pathname,
+      TIER_ORDER: ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"]
+    };
+
+    document.getElementById("site-name").textContent = CONFIG.SITE_NAME;
+    document.getElementById("site-logo").src = CONFIG.LOGO_PATH;
+    document.title = CONFIG.SITE_NAME;
+
+    let appData = { updated_at: null, players: [] };
+    let currentUser = null;
+
+    // Navigation
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + pageId).classList.add("active");
+      document.querySelector(`.nav-btn[data-page="${pageId}"]`)?.classList.add("active");
+      if (pageId === "dashboard") renderDashboard();
+    }
+
+    // Discord OAuth2 (Implicit flow for static GitHub/Vercel sites)
+    function loginWithDiscord() {
+      if (!CONFIG.DISCORD_CLIENT_ID || CONFIG.DISCORD_CLIENT_ID.includes("YOUR_")) {
+        alert("Set DISCORD_CLIENT_ID in index.html CONFIG first.");
+        return;
+      }
+      const params = new URLSearchParams({
+        client_id: CONFIG.DISCORD_CLIENT_ID,
+        redirect_uri: CONFIG.DISCORD_REDIRECT_URI,
+        response_type: "token",
+        scope: "identify"
+      });
+      window.location.href = `https://discord.com/oauth2/authorize?${params.toString()}`;
+    }
+
+    function logoutDiscord() {
+      localStorage.removeItem("discord_token");
+      currentUser = null;
+      renderAuth();
+      renderDashboard();
+    }
+
+    async function handleDiscordAuth() {
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const tokenFromUrl = hash.get("access_token");
+      if (tokenFromUrl) {
+        localStorage.setItem("discord_token", tokenFromUrl);
+        history.replaceState(null, "", window.location.pathname);
+      }
+      const token = localStorage.getItem("discord_token");
+      if (!token) return;
+      try {
+        const res = await fetch("https://discord.com/api/users/@me", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Invalid token");
+        currentUser = await res.json();
+      } catch {
+        localStorage.removeItem("discord_token");
+        currentUser = null;
+      }
+      renderAuth();
+    }
+
+    function getAvatarUrl(user) {
+      if (user.avatar && user.avatar.startsWith("http")) return user.avatar;
+      if (user.avatar && user.id) {
+        return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
+      }
+      return "https://cdn.discordapp.com/embed/avatars/0.png";
+    }
+
+    function renderAuth() {
+      const el = document.getElementById("auth-area");
+      if (!currentUser) {
+        el.innerHTML = `<button class="auth-btn" onclick="loginWithDiscord()">Login with Discord</button>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="user-pill" onclick="showPage('dashboard')">
+          <img src="${getAvatarUrl(currentUser)}" alt="" />
+          <span>${currentUser.global_name || currentUser.username}</span>
+        </div>
+      `;
+    }
+
+    // Load data/tier.json
+    async function loadData() {
+      try {
+        const res = await fetch(`${CONFIG.DATA_URL}?t=${Date.now()}`);
+        appData = await res.json();
+        if (!Array.isArray(appData.players)) appData.players = [];
+      } catch {
+        appData = { updated_at: null, players: [] };
+      }
+      // Sort players by points descending
+      appData.players.sort((a, b) => (b.points || 0) - (a.points || 0));
+      renderHome();
+      renderRankings();
+      renderTierList();
+      renderDashboard();
+    }
+
+    function renderHome() {
+      document.getElementById("stat-total-players").textContent = appData.players.length;
+      document.getElementById("stat-updated").textContent = appData.updated_at
+        ? new Date(appData.updated_at).toLocaleString()
+        : "Waiting for /tresult...";
+      document.getElementById("stat-top-player").textContent = appData.players[0]
+        ? appData.players[0].discord_name
+        : "—";
+    }
+
+    function renderRankings() {
+      const query = (document.getElementById("search-input")?.value || "").toLowerCase();
+      const podiumEl = document.getElementById("podium-container");
+      const tableEl = document.getElementById("rankings-table-container");
+
+      if (appData.players.length === 0) {
+        podiumEl.innerHTML = "";
+        tableEl.innerHTML = `<div class="empty"><h3>No player data yet</h3><p>Run <code>/tresult</code> in Discord to automatically populate rankings.</p></div>`;
+        return;
+      }
+
+      const filtered = appData.players.filter(p =>
+        (p.discord_name || "").toLowerCase().includes(query) ||
+        (p.discord_username || "").toLowerCase().includes(query)
+      );
+
+      // Top 3 podium (only show when not filtering)
+      if (!query && appData.players.length >= 1) {
+        podiumEl.innerHTML = appData.players.slice(0, 3).map((p, idx) => `
+          <div class="podium-card rank-${idx + 1}" onclick="openProfile('${p.discord_id}')">
+            <div class="podium-badge">#${idx + 1}</div>
+            <img class="avatar-lg" src="${getAvatarUrl({ id: p.discord_id, avatar: p.discord_avatar })}" alt="" />
+            <h3>${p.discord_name}</h3>
+            <div class="subtext">@${p.discord_username}</div>
+            <div style="margin-top:0.6rem"><span class="tier-badge">${p.tier || "Unranked"}</span></div>
+            <div style="margin-top:0.4rem;font-weight:700">${p.points || 0} pts</div>
+          </div>
+        `).join("");
+      } else {
+        podiumEl.innerHTML = "";
+      }
+
+      const rows = filtered.map(p => {
+        const realRank = appData.players.indexOf(p) + 1;
+        return `
+          <tr onclick="openProfile('${p.discord_id}')">
+            <td><strong>#${realRank}</strong></td>
+            <td>
+              <div class="player-cell">
+                <img class="avatar-sm" src="${getAvatarUrl({ id: p.discord_id, avatar: p.discord_avatar })}" alt="" />
+                <div>
+                  <div><strong>${p.discord_name}</strong></div>
+                  <div class="subtext">@${p.discord_username}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="tier-badge">${p.tier || "Unranked"}</span></td>
+            <td><strong>${p.points || 0}</strong></td>
+            <td>${p.wins || 0}W / ${p.losses || 0}L</td>
+          </tr>
+        `;
+      }).join("");
+
+      tableEl.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Rank</th><th>Player</th><th>Tier</th><th>Points</th><th>Record</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderTierList() {
+      const container = document.getElementById("tierlist-container");
+      if (appData.players.length === 0) {
+        container.innerHTML = `<div class="empty"><h3>Tier list is empty</h3><p>Players will appear here automatically after <code>/tresult</code> updates.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = CONFIG.TIER_ORDER.map(tier => {
+        const list = appData.players.filter(p => (p.tier || "").toUpperCase() === tier);
+        const chips = list.length
+          ? list.map(p => `
+              <div class="tier-chip" onclick="openProfile('${p.discord_id}')">
+                <img src="${getAvatarUrl({ id: p.discord_id, avatar: p.discord_avatar })}" alt="" />
+                <span>${p.discord_name}</span>
+              </div>
+            `).join("")
+          : `<span class="subtext" style="padding:0.25rem">No players</span>`;
+
+        return `
+          <div class="tier-row">
+            <div class="tier-label">${tier}</div>
+            <div class="tier-players">${chips}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDashboard() {
+      const el = document.getElementById("dashboard-content");
+      if (!currentUser) {
+        el.innerHTML = `
+          <div class="empty">
+            <h2>Player Dashboard</h2>
+            <p style="margin:0.75rem 0 1.25rem">Log in with Discord to view your live rank, tier, and match history.</p>
+            <button class="auth-btn" style="margin:0 auto" onclick="loginWithDiscord()">Login with Discord</button>
+          </div>
+        `;
+        return;
+      }
+
+      const player = appData.players.find(p => p.discord_id === currentUser.id);
+      const rank = player ? appData.players.indexOf(player) + 1 : null;
+
+      el.innerHTML = `
+        <div class="stat-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;gap:1rem">
+            <img class="avatar-lg" style="margin:0" src="${getAvatarUrl(currentUser)}" alt="" />
+            <div>
+              <h2>${currentUser.global_name || currentUser.username}</h2>
+              <div class="subtext">@${currentUser.username}</div>
+            </div>
+          </div>
+          <button class="btn" onclick="logoutDiscord()">Logout</button>
+        </div>
+        ${player ? `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="label">Rank</div><div class="value">#${rank}</div></div>
+            <div class="stat-card"><div class="label">Current Tier</div><div class="value">${player.tier || "Unranked"}</div></div>
+            <div class="stat-card"><div class="label">Points</div><div class="value">${player.points || 0}</div></div>
+            <div class="stat-card"><div class="label">Record</div><div class="value">${player.wins || 0}W / ${player.losses || 0}L</div></div>
+          </div>
+        ` : `<div class="empty"><p>No ranked stats found for your Discord account yet. Play a test and wait for <code>/tresult</code>!</p></div>`}
+      `;
+    }
+
+    function openProfile(discordId) {
+      const p = appData.players.find(x => x.discord_id === discordId);
+      if (!p) return;
+      const rank = appData.players.indexOf(p) + 1;
+      const historyHtml = (p.history || []).slice().reverse().map(h => `
+        <div class="history-item">
+          <span>${h.tier || ""} — ${h.result || "Update"}</span>
+          <span class="subtext">${h.date ? new Date(h.date).toLocaleDateString() : ""}</span>
+        </div>
+      `).join("") || `<div class="subtext">No match history recorded yet.</div>`;
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="modal-header">
+          <div style="display:flex;align-items:center;gap:0.85rem">
+            <img class="avatar-sm" style="width:52px;height:52px" src="${getAvatarUrl({ id: p.discord_id, avatar: p.discord_avatar })}" alt="" />
+            <div>
+              <h3>${p.discord_name}</h3>
+              <div class="subtext">@${p.discord_username}</div>
+            </div>
+          </div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.25rem">
+          <div class="stat-card" style="padding:0.85rem"><div class="label">Rank</div><div class="value" style="font-size:1.3rem">#${rank}</div></div>
+          <div class="stat-card" style="padding:0.85rem"><div class="label">Tier</div><div class="value" style="font-size:1.3rem">${p.tier || "—"}</div></div>
+          <div class="stat-card" style="padding:0.85rem"><div class="label">Points</div><div class="value" style="font-size:1.3rem">${p.points || 0}</div></div>
+        </div>
+        <h4 style="margin-bottom:0.5rem">Recent History</h4>
+        ${historyHtml}
+      `;
+      document.getElementById("profile-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("profile-modal").classList.remove("open");
+    }
+
+    handleDiscordAuth();
+    loadData();
+  </script>
+</body>
+</html>
